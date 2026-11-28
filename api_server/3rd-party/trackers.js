@@ -98,49 +98,53 @@ const onTracTracker = (trackingNumber) => {
   // unavailable...)
   return (async () => {
     const browser = await playwright.chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-    const page = await browser.newPage();
-    await page.goto(url);
+    try {
+      const page = await browser.newPage();
+      await page.goto(url);
 
-    // Get expected delivery date
-    const EXP_DELIVERY_SELECTOR = 'p[name="ExpectedDeliveryDateFormatted"]';
-    await page.waitForSelector(EXP_DELIVERY_SELECTOR);
-    const exp_delivery_res = await page.$(EXP_DELIVERY_SELECTOR);
-    let exp_delivery_date = await exp_delivery_res.evaluate(element => element.innerText);
+      // Get expected delivery date
+      const EXP_DELIVERY_SELECTOR = 'p[name="ExpectedDeliveryDateFormatted"]';
+      await page.waitForSelector(EXP_DELIVERY_SELECTOR);
+      const exp_delivery_res = await page.$(EXP_DELIVERY_SELECTOR);
+      let exp_delivery_date = await exp_delivery_res.evaluate(element => element.innerText);
 
-    const LATEST_EVENT_SELECTOR = 'p[name="EventShortDescriptionFormatted"]';
-    await page.waitForSelector(LATEST_EVENT_SELECTOR);
-    const latest_event_res = await page.$(LATEST_EVENT_SELECTOR);
-    let latest_event_text = await latest_event_res.evaluate(el => el.innerText);
+      const LATEST_EVENT_SELECTOR = 'p[name="EventShortDescriptionFormatted"]';
+      await page.waitForSelector(LATEST_EVENT_SELECTOR);
+      const latest_event_res = await page.$(LATEST_EVENT_SELECTOR);
+      let latest_event_text = await latest_event_res.evaluate(el => el.innerText);
 
-    const LATEST_EVENT_DETAIL_SELECTOR = 'p[name="EventLongDescriptionFormatted"]';
-    await page.waitForSelector(LATEST_EVENT_DETAIL_SELECTOR);
-    const latest_event_detail_res = await page.$(LATEST_EVENT_DETAIL_SELECTOR);
-    let latest_event_detail_text = await latest_event_detail_res.evaluate(el => el.innerText);
+      const LATEST_EVENT_DETAIL_SELECTOR = 'p[name="EventLongDescriptionFormatted"]';
+      await page.waitForSelector(LATEST_EVENT_DETAIL_SELECTOR);
+      const latest_event_detail_res = await page.$(LATEST_EVENT_DETAIL_SELECTOR);
+      let latest_event_detail_text = await latest_event_detail_res.evaluate(el => el.innerText);
 
-    const LOCATION_SELECTOR = 'p[name="EventCityFormatted"]';
-    await page.waitForSelector(LOCATION_SELECTOR);
-    const location_res = await page.$(LOCATION_SELECTOR);
-    let location_text = await location_res.evaluate(el => el.innerText);
+      const LOCATION_SELECTOR = 'p[name="EventCityFormatted"]';
+      await page.waitForSelector(LOCATION_SELECTOR);
+      const location_res = await page.$(LOCATION_SELECTOR);
+      let location_text = await location_res.evaluate(el => el.innerText);
 
-    const EVENT_DATE_SELECTOR = 'p[name="EventLastDateFormatted"]';
-    await page.waitForSelector(EVENT_DATE_SELECTOR);
-    const event_date_res = await page.$(EVENT_DATE_SELECTOR);
-    let event_date_text = await event_date_res.evaluate(el => el.innerText);
+      const EVENT_DATE_SELECTOR = 'p[name="EventLastDateFormatted"]';
+      await page.waitForSelector(EVENT_DATE_SELECTOR);
+      const event_date_res = await page.$(EVENT_DATE_SELECTOR);
+      let event_date_text = await event_date_res.evaluate(el => el.innerText);
 
-    let res = {
-      expected_date: exp_delivery_date,
-      event_summary: latest_event_text,
-      event_detail: latest_event_detail_text,
-      event_location: location_text,
-      event_date: event_date_text
+      let res = {
+        expected_date: exp_delivery_date,
+        event_summary: latest_event_text,
+        event_detail: latest_event_detail_text,
+        event_location: location_text,
+        event_date: event_date_text
+      }
+
+      // console.log(`Ontrac tracker res: ${res}`);
+      console.debug(`Ontrac tracker res: ${util.inspect(res, depth = null)}`);
+
+      // Returns object with keys of 
+      // ["expected_date", "event_summary", "event_detail", "event_location", "event_date"]
+      return res;
+    } finally {
+      await browser.close();
     }
-
-    // console.log(`Ontrac tracker res: ${res}`);
-    console.debug(`Ontrac tracker res: ${util.inspect(res, depth = null)}`);
-
-    // Returns object with keys of 
-    // ["expected_date", "event_summary", "event_detail", "event_location", "event_date"]
-    return res;
   })();
 }
 

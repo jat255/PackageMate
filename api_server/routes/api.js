@@ -31,6 +31,7 @@ router.get('/packages/update/:id', (req, res, next) => {
   Package.findById(req.params.id)
     .then(data => {
       // console.log(`Getting tracker for ${data.carrier}`)
+      let r;
       if ( data.carrier === 'USPS' ){
         r = trackers.usps(data.trackingNumber);
       } else if ( data.carrier === 'FedEx') {
@@ -49,6 +50,7 @@ router.get('/packages/update/:id', (req, res, next) => {
       .catch(err => console.error(err))
       .then(results => {
         // console.log(`results: ${results}`)
+        let stat;
         if ( data.carrier === 'USPS' ){
           stat = parsers.usps(results);
         } else if ( data.carrier === 'FedEx') {
